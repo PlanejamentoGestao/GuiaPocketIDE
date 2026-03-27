@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Guia Rápido — IDE × DICOM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--t:#00c2d4;--g:#f5a623;--p:#a78bfa;--bg:#09111f;--c:rgba(255,255,255,.05);--b:rgba(255,255,255,.09);--m:rgba(255,255,255,.45)}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:#fff;padding:48px 32px 64px;max-width:900px;margin:0 auto}
+
+.bar{width:36px;height:2px;background:linear-gradient(90deg,var(--t),var(--g));border-radius:2px;margin:12px 0 20px}
+
+.sec-label{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.sec-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.sec-num.t{background:rgba(0,194,212,.12);border:1.5px solid var(--t);color:var(--t)}
+.sec-num.g{background:rgba(245,166,35,.12);border:1.5px solid var(--g);color:var(--g)}
+.sec-num.p{background:rgba(167,139,250,.12);border:1.5px solid var(--p);color:var(--p)}
+.sec-title{font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.5)}
+
+section{margin-bottom:44px}
+.divider{width:100%;height:1px;background:rgba(255,255,255,.06);margin:0 0 44px}
+
+/* ── HEADER ── */
+.header{text-align:center;margin-bottom:56px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.06)}
+.header .kicker{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--t);margin-bottom:14px}
+.header h1{font-size:clamp(32px,6vw,58px);font-weight:900;line-height:1.1;letter-spacing:-1.5px;margin-bottom:10px}
+.header p{font-size:14px;color:var(--m);line-height:1.8;max-width:460px;margin:0 auto}
+.header .bar{margin:14px auto 20px}
+
+/* ── QUANDO ── */
+.when-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.when-card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:18px 16px 16px}
+.when-card.w2{grid-column:span 2}
+.when-card.w3{grid-column:span 3}
+.when-card.full{grid-column:span 6;display:flex;align-items:center;gap:18px;background:rgba(0,194,212,.05);border-color:rgba(0,194,212,.2)}
+.when-card-icon{font-size:28px;margin-bottom:10px;display:block}
+.when-card h4{font-size:14px;font-weight:700;color:var(--t);margin-bottom:8px}
+.when-card ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.when-card ul li{font-size:12px;color:var(--m);line-height:1.5;display:flex;gap:6px}
+.when-card ul li::before{content:'›';color:var(--t);font-weight:700;flex-shrink:0}
+.gold-icon{font-size:30px;flex-shrink:0}
+.gold-text{font-size:13px;color:rgba(255,255,255,.65);line-height:1.6}
+.gold-text strong{color:#fff}
+
+/* ── FLUXO ── */
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.flow-step{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px 12px;text-align:center;position:relative}
+.flow-step:not(:last-child)::after{content:'›';position:absolute;right:-8px;top:50%;transform:translateY(-50%);font-size:16px;color:rgba(255,255,255,.15);font-weight:700;z-index:1}
+.step-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;margin:0 auto 8px;background:rgba(0,194,212,.1);border:1.5px solid var(--t);color:var(--t)}
+.flow-step p{font-size:11px;font-weight:700;color:#fff;margin-bottom:3px}
+.flow-step span{font-size:10px;color:rgba(255,255,255,.28);line-height:1.4;display:block}
+
+/* ── BRIEFING ── */
+.brief-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.brief-item{background:var(--c);border:1px solid var(--b);border-radius:0 12px 12px 0;padding:16px 16px;display:flex;gap:14px;align-items:flex-start}
+.brief-icon{font-size:26px;flex-shrink:0;margin-top:1px}
+.brief-item strong{display:block;font-size:13px;font-weight:700;color:#fff;margin-bottom:3px}
+.brief-item span{font-size:11px;color:var(--m);line-height:1.5}
+.brief-item.bt{border-left:2px solid var(--t)}
+.brief-item.bg{border-left:2px solid var(--g)}
+
+/* ── PAPÉIS ── */
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:20px 22px}
+.role-badge{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 12px;border-radius:20px;display:inline-block;margin-bottom:14px}
+.rb-g{background:rgba(245,166,35,.12);color:var(--g)}
+.rb-t{background:rgba(0,194,212,.12);color:var(--t)}
+.role ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.role ul li{font-size:12.5px;color:rgba(255,255,255,.55);line-height:1.5;display:flex;gap:8px}
+.dash-g{color:var(--g);flex-shrink:0}
+.dash-t{color:var(--t);flex-shrink:0}
+
+/* ── CONTATO ── */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.contact-item{background:var(--c);border:1px solid var(--b);border-left:2px solid var(--t);border-radius:0 12px 12px 0;padding:16px 18px;display:flex;gap:16px;align-items:center}
+.c-icon{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;background:rgba(0,194,212,.1);border:1.5px solid var(--t)}
+.contact-item .label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:3px}
+.contact-item .val{font-size:13px;font-weight:600;color:#fff}
+
+/* ── FOOTER ── */
+.footer{margin-top:56px;padding-top:28px;border-top:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between}
+.footer h2{font-size:clamp(24px,4vw,40px);font-weight:900;letter-spacing:-1px;line-height:1.1}
+.footer p.sub{font-size:12px;color:var(--m);margin-top:8px;max-width:340px;line-height:1.7}
+.footer-sig{margin-top:32px;text-align:center;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.18)}
+
+@media(max-width:640px){
+  .when-grid,.brief-grid,.contact-grid{grid-template-columns:1fr}
+  .when-card.w2,.when-card.w3,.when-card.full{grid-column:span 1}
+  .flow{grid-template-columns:1fr 1fr}
+  .flow-step:not(:last-child)::after{display:none}
+  .roles{grid-template-columns:1fr}
+  .footer{flex-direction:column;gap:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="kicker">IDE · DICOM</div>
+  <h1>
+    <span style="color:var(--t)">Guia rápido</span><br>
+    <span style="color:#fff">para acionar</span><br>
+    <span style="color:var(--g)">a DICOM</span>
+  </h1>
+  <div class="bar"></div>
+  <p>Quando, como e o que informar para a DICOM</p>
+</div>
+
+<!-- S1: QUANDO ACIONAR -->
+<section>
+  <div class="sec-label">
+    <div class="sec-num t">1</div>
+    <span class="sec-title">Quando acionar a DICOM?</span>
+  </div>
+  <div class="when-grid">
+    <div class="when-card w2">
+      <span class="when-card-icon">📢</span>
+      <h4>Comunicação</h4>
+      <ul>
+        <li>Divulgação de cursos e eventos</li>
+        <li>Campanhas e peças (posts, e-mails, banners)</li>
+        <li>Comunicados institucionais</li>
+      </ul>
+    </div>
+    <div class="when-card w2">
+      <span class="when-card-icon">🎯</span>
+      <h4>Planejamento</h4>
+      <ul>
+        <li>Definição de estratégia e canais</li>
+        <li>Definição de mensagens e posicionamento</li>
+      </ul>
+    </div>
+    <div class="when-card w2">
+      <span class="when-card-icon">🌐</span>
+      <h4>Presença Digital</h4>
+      <ul>
+        <li>Redes sociais</li>
+        <li>Sites e landing pages</li>
+        <li>Disparos de e-mail e CRM</li>
+      </ul>
+    </div>
+    <div class="when-card w2">
+      <span class="when-card-icon">📰</span>
+      <h4>Imprensa</h4>
+      <ul>
+        <li>Releases</li>
+        <li>Apoio em exposição na mídia</li>
+      </ul>
+    </div>
+    <div class="when-card w2">
+      <span class="when-card-icon">🎬</span>
+      <h4>Conteúdo & Marca</h4>
+      <ul>
+        <li>Vídeos, apresentações, identidade visual</li>
+        <li>Uso da marca FGV</li>
+      </ul>
+    </div>
+    <div class="when-card w2" style="border-color:rgba(245,166,35,.35);background:rgba(245,166,35,.07);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px">
+      <div style="font-size:32px">💡</div>
+      <p style="font-size:13px;color:rgba(255,255,255,.85);line-height:1.65"><strong style="color:var(--g)">Sempre que houver dúvida,</strong> envolva a DICOM.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- S2: FLUXO -->
+<section>
+  <div class="sec-label">
+    <div class="sec-num g">2</div>
+    <span class="sec-title">Como funciona o fluxo?</span>
+  </div>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="step-dot">01</div>
+      <p>Identificação</p>
+      <span>Identifique a necessidade de comunicação</span>
+    </div>
+    <div class="flow-step">
+      <div class="step-dot">02</div>
+      <p>Acionamento</p>
+      <span>Converse com a DICOM assim que definir objetivo, público e prazo</span>
+    </div>
+    <div class="flow-step">
+      <div class="step-dot">03</div>
+      <p>Alinhamento</p>
+      <span>Contato com ponto focal, elaboração do briefing e validação</span>
+    </div>
+    <div class="flow-step">
+      <div class="step-dot">04</div>
+      <p>Desenvolvimento</p>
+      <span>Criação e execução das entregas</span>
+    </div>
+    <div class="flow-step">
+      <div class="step-dot">05</div>
+      <p>Validação</p>
+      <span>Ajustes e aprovação conjunta</span>
+    </div>
+    <div class="flow-step">
+      <div class="step-dot">06</div>
+      <p>Publicação</p>
+      <span>Entrega e monitoramento de resultados</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- S3: O QUE INFORMAR -->
+<section>
+  <div class="sec-label">
+    <div class="sec-num p">3</div>
+    <span class="sec-title">O que informar à DICOM?</span>
+  </div>
+  <div class="brief-grid">
+    <div class="brief-item bt">
+      <div class="brief-icon">🎯</div>
+      <div>
+        <strong>Objetivo</strong>
+        <span>O que precisa ser alcançado com esta comunicação?</span>
+      </div>
+    </div>
+    <div class="brief-item bt">
+      <div class="brief-icon">👥</div>
+      <div>
+        <strong>Público-alvo</strong>
+        <span>Para quem é a comunicação? Perfil e contexto.</span>
+      </div>
+    </div>
+    <div class="brief-item bt">
+      <div class="brief-icon">💬</div>
+      <div>
+        <strong>Mensagem principal</strong>
+        <span>O que precisa ficar claro para o público?</span>
+      </div>
+    </div>
+    <div class="brief-item bg">
+      <div class="brief-icon">📅</div>
+      <div>
+        <strong>Prazo</strong>
+        <span>Quando precisa estar pronto?</span>
+      </div>
+    </div>
+    <div class="brief-item bg">
+      <div class="brief-icon">💰</div>
+      <div>
+        <strong>Budget</strong>
+        <span>Qual o valor disponível para a ação?</span>
+      </div>
+    </div>
+    <div class="brief-item bg">
+      <div class="brief-icon">📡</div>
+      <div>
+        <strong>Canais</strong>
+        <span>Há preferência de canais (redes sociais, e-mail, eventos)?</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- S4: PAPÉIS -->
+<section>
+  <div class="sec-label">
+    <div class="sec-num t">4</div>
+    <span class="sec-title">Papéis e responsabilidades</span>
+  </div>
+  <div class="roles">
+    <div class="role" style="border-top:2px solid var(--g)">
+      <span class="role-badge rb-g">IDE</span>
+      <ul>
+        <li><span class="dash-g">—</span>Define objetivo e contexto da demanda</li>
+        <li><span class="dash-g">—</span>Fornece informações e conteúdo</li>
+        <li><span class="dash-g">—</span>Valida entregas e alinha internamente</li>
+        <li><span class="dash-g">—</span>Sinaliza mudanças de escopo com antecedência</li>
+      </ul>
+    </div>
+    <div class="role" style="border-top:2px solid var(--t)">
+      <span class="role-badge rb-t">DICOM</span>
+      <ul>
+        <li><span class="dash-t">—</span>Planeja e executa a comunicação</li>
+        <li><span class="dash-t">—</span>Orienta sobre estratégia e canais</li>
+        <li><span class="dash-t">—</span>Garante consistência da marca FGV</li>
+        <li><span class="dash-t">—</span>Acompanha resultados e propõe melhorias</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- S5: CONTATO -->
+<section>
+  <div class="sec-label">
+    <div class="sec-num g">5</div>
+    <span class="sec-title">Canais de atendimento</span>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-item">
+      <div class="c-icon">🙋</div>
+      <div>
+        <div class="label">Ponto Focal DICOM</div>
+        <div class="val">A definir</div>
+      </div>
+    </div>
+    <div class="contact-item">
+      <div class="c-icon">📧</div>
+      <div>
+        <div class="label">E-mail / Canal Oficial</div>
+        <div class="val">A definir</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <h2>
+      <span style="color:var(--t)">Vamos</span>
+      <span style="color:var(--g)"> juntos?</span>
+    </h2>
+    <p class="sub">A DICOM é parceira estratégica do IDE e ambas compartilham o mesmo compromisso: a excelência da FGV.</p>
+  </div>
+</div>
+
+<div class="footer-sig">Diretoria de Comunicação e Marketing · DICOM</div>
+
+</body>
+</html>
